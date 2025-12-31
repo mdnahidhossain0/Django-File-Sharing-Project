@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>File Upload</title>
+  <link rel="stylesheet" href="{% static 'css/upload.css' %}">
+</head>
+<body>
+
+<div class="upload-container">
+  <h2>Upload Files</h2>
+
+  <form id="uploadForm">
+    <label class="upload-box">
+      <input type="file" id="fileInput" multiple hidden>
+      <span>Select Files</span>
+    </label>
+
+    <button type="submit">Upload</button>
+  </form>
+
+  <p id="status"></p>
+
+  <div id="result">
+    <input type="text" id="fileUrl" readonly>
+    <button id="copyBtn">Copy Link</button>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById("uploadForm");
+const fileInput = document.getElementById("fileInput");
+const statusText = document.getElementById("status");
+const resultBox = document.getElementById("result");
+const fileUrlInput = document.getElementById("fileUrl");
+const copyBtn = document.getElementById("copyBtn");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  if (!fileInput.files.length) {
+    statusText.textContent = "Please select files!";
+    return;
+  }
+
+  const formData = new FormData();
+  for (const file of fileInput.files) {
+    formData.append("files", file);
+  }
+
+  statusText.textContent = "Uploading...";
+
+  try {
+    const res = await fetch("/api/upload/", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await res.json();
+
+    fileUrlInput.value = location.origin + data.zip_url;
+    resultBox.style.display = "block";
+    statusText.textContent = "Upload successful!";
+  } catch (err) {
+    statusText.textContent = "Upload failed!";
+  }
+});
+
+copyBtn.addEventListener("click", () => {
+  navigator.clipboard.writeText(fileUrlInput.value);
+  copyBtn.textContent = "Copied!";
+  setTimeout(() => (copyBtn.textContent = "Copy Link"), 1500);
+});
+</script>
+
+</body>
+</html>

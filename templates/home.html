@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Download Files</title>
+  <link rel="stylesheet" href="{% static 'css/home.css' %}">
+</head>
+<body>
+
+<div class="container">
+  <h2>Available Files</h2>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search files...">
+  </div>
+
+  <div id="fileList"></div>
+</div>
+
+<script>
+let files = [];
+
+function renderFiles(list) {
+  const fileList = document.getElementById("fileList");
+  fileList.innerHTML = "";
+
+  if (!list.length) {
+    fileList.innerHTML = "<p>No files found</p>";
+    return;
+  }
+
+  list.forEach(file => {
+    fileList.innerHTML += `
+      <div class="file-item">
+        <div>${file.name}</div>
+        <a class="download-btn" href="${file.url}" download>Download</a>
+      </div>
+    `;
+  });
+}
+
+fetch("/api/files/")
+  .then(res => res.json())
+  .then(data => {
+    files = data.map(f => ({
+      name: f.file.split("/").pop(),
+      url: "/media/" + f.file
+    }));
+    renderFiles(files);
+  });
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  const q = e.target.value.toLowerCase();
+  const filtered = files.filter(f => f.name.toLowerCase().includes(q));
+  renderFiles(filtered);
+});
+</script>
+
+</body>
+</html>
